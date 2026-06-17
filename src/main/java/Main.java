@@ -1,44 +1,54 @@
-import java.util.Scanner;
-
+import java.util.*;
+import java.io.File;
 public class Main {
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
+        boolean exit = false;
         Scanner sc = new Scanner(System.in);
-        while(true){
+        while (!exit) {
             System.out.print("$ ");
             String input = sc.nextLine();
-            if(input.equals("exit")){
-                break;
-            }
-            else if(input.startsWith("echo ")){
-                System.out.println(input.substring(5));
-            }
-            else if(input.startsWith("type ")){
-                String rem = input.substring(5);
-                if(rem.equals("echo") || rem.equals("exit") || rem.equals("type")){
-                    System.out.println(rem + " is a shell builtin");
-                }else{
-                    String pathEnv = System.getenv("PATH");
-                    String[] paths = pathEnv.split(java.io.File.pathSeparator);
 
-                    boolean found = false;
-                    for(String path : paths) {
-                        java.io.File file = new java.io.File(path, rem);
+            String[] words = input.split(" ");
+            String command = words[0];
+            String[] rest = Arrays.copyOfRange(words, 1, words.length);
+            String result = String.join(" ", rest);
 
-                        if(file.exists() && file.canExecute()) {
-                            System.out.println(rem + " is " + file.getAbsolutePath());
-                            found = true;
-                            break;
-                        }
-                    }
-                    if(!found)
-                    System.out.println(rem + ": not found");
-                }
-            }
-            else{
-                System.out.println(input + ": command not found");
-            }
-            
+            if (Objects.equals(command, "exit")) exit = true;
+            else if (Objects.equals(command, "echo")) System.out.println(result);
+            else if (Objects.equals(command, "type")) System.out.println(type(result));
+            else if (getExecutable(command) != null) {
+                Process process = Runtime.getRuntime().exec(input.split(" "));
+                process.getInputStream().transferTo(System.out);
+            } else System.out.println(input + ": command not found");
         }
+        sc.close();
+    }
+
+    public static String type(String command) {
+        String[] commands = {"exit", "echo", "type"};
+        String path_commands = System.getenv("PATH");
+        String[] path_command = path_commands.split(":");
+        for (String text : commands) {
+            if (Objects.equals(text, command)) return command + " is a shell builtin";
+        }
+        for (String path : path_command) {
+            File file = new File(path, command);
+            if (file.exists() && file.canExecute()) {
+                return command + " is " + file.getAbsolutePath();
+            }
+        }
+        return command + ": not found";
+    }
+
+    public static String getExecutable(String command) {
+        String path_commands = System.getenv("PATH");
+        String[] path_command = path_commands.split(":");
+        for (String path : path_command) {
+            File file = new File(path, command);
+            if (file.exists() && file.canExecute()) {
+                return file.getAbsolutePath();
+            }
+        }
+        return null;
     }
 }
