@@ -38,14 +38,26 @@ public class Main {
                 System.out.println(currentDir);
             }else if(input.startsWith("cd ")){
                 String targetDir = input.substring(3);
+                java.io.File dir;
 
+                
                 if(targetDir.startsWith("/")){
-                    java.io.File dir = new java.io.File(targetDir);
-                    if(dir.exists() && dir.isDirectory()){
-                        currentDir = dir.getAbsolutePath();
+                    dir = new java.io.File(targetDir);
+                }else{
+                    dir = new java.io.File(currentDir, targetDir);
+                }
+
+                try{
+                    String resolvedPath = dir.getCanonicalPath();
+                    java.io.File resolvedDir = new java.io.File(resolvedPath);
+
+                    if(resolvedDir.exists() && resolvedDir.isDirectory()){
+                        currentDir = resolvedPath;
                     }else{
                         System.out.println("cd: " + targetDir + ": No such file or directory");
                     }
+                }catch(java.io.IOException e){
+                    System.out.println("cd: " + targetDir + ": No such file or directory");
                 }
             }else{
                 String[] parts = input.split(" ");
