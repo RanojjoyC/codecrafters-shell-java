@@ -38,8 +38,11 @@ public class Main {
                 System.out.println(currentDir);
             }else if(input.startsWith("cd ")){
                 String targetDir = input.substring(3);
-                java.io.File dir;
+                
+                if(targetDir.equals("~"))
+                targetDir = System.getenv("HOME");
 
+                java.io.File dir;
                 
                 if(targetDir.startsWith("/")){
                     dir = new java.io.File(targetDir);
