@@ -2,8 +2,9 @@ import java.util.*;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
+        String currentDir = System.getProperty("user.dir");
+
         while(true){
             System.out.print("$ ");
             String input = sc.nextLine();
@@ -14,7 +15,7 @@ public class Main {
                 System.out.println(input.substring(5));
             }else if(input.startsWith("type ")){
                 String rem = input.substring(5);
-                if(rem.equals("echo") || rem.equals("exit") || rem.equals("type") || rem.equals("pwd")) {
+                if(rem.equals("echo") || rem.equals("exit") || rem.equals("type") || rem.equals("pwd") || rem.equals("cd")) {
                     System.out.println(rem + " is a shell builtin");
                 }else{
                     String pathEnv = System.getenv("PATH");
@@ -34,7 +35,18 @@ public class Main {
                     System.out.println(rem + ": not found");
                 }
             }else if(input.equals("pwd")){
-                System.out.println(System.getProperty("user.dir"));
+                System.out.println(currentDir);
+            }else if(input.startsWith("cd ")){
+                String targetDir = input.substring(3);
+
+                if(targetDir.startsWith("/")){
+                    java.io.File dir = new java.io.File(targetDir);
+                    if(dir.exists() && dir.isDirectory()){
+                        currentDir = dir.getAbsolutePath();
+                    }else{
+                        System.out.println("cd: " + targetDir + ": No such file or directory");
+                    }
+                }
             }else{
                 String[] parts = input.split(" ");
                 String command = parts[0];
@@ -55,6 +67,7 @@ public class Main {
                 if(executable != null){
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.inheritIO();
+                    pb.directory(new java.io.File(currentDir));
                     Process process = pb.start();
                     process.waitFor();
                 }else{
