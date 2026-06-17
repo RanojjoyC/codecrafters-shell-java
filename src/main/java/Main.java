@@ -18,6 +18,20 @@ public class Main {
                 if(rem.equals("echo") || rem.equals("exit") || rem.equals("type")){
                     System.out.println(rem + " is a shell builtin");
                 }else{
+                    String pathEnv = System.getenv("PATH");
+                    String[] paths = pathEnv.split(java.io.File.pathSeparator);
+
+                    boolean found = false;
+                    for(String path : paths) {
+                        java.io.File file = new java.io.File(path, rem);
+
+                        if(file.exists() && file.canExecute()) {
+                            System.out.println(rem + " is " + file.getAbsolutePath());
+                            found = true;
+                            break;
+                        }
+                    }
+                    if(!found)
                     System.out.println(rem + ": not found");
                 }
             }
