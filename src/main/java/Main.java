@@ -9,6 +9,5 @@ public class Main {
             String input = sc.nextLine();
             System.out.println(input + ": command not found");
         }
-        sc.close();
     }
 }
