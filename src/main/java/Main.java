@@ -14,7 +14,7 @@ public class Main {
                 System.out.println(input.substring(5));
             }else if(input.startsWith("type ")){
                 String rem = input.substring(5);
-                if(rem.equals("echo") || rem.equals("exit") || rem.equals("type")) {
+                if(rem.equals("echo") || rem.equals("exit") || rem.equals("type") || rem.equals("pwd")) {
                     System.out.println(rem + " is a shell builtin");
                 }else{
                     String pathEnv = System.getenv("PATH");
