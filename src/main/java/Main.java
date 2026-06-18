@@ -108,9 +108,10 @@ public class Main{
         List<String> tokens = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         boolean inSingleQuotes = false;
+        boolean inDoubleQuotes = false;
         boolean tokenStarted = false;
 
-        for(int i = 0; i < input.length(); i++){
+        for(int i=0;i<input.length();i++){
             char c = input.charAt(i);
 
             if(inSingleQuotes){
@@ -119,6 +120,11 @@ public class Main{
                 }else{
                     current.append(c);
                 }
+            }else if(inDoubleQuotes){
+                if(c=='"')
+                inDoubleQuotes = false;
+                else
+                current.append(c);
             }else{
                 if(c == '\''){
                     inSingleQuotes = true;
