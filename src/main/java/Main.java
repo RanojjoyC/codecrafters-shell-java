@@ -115,18 +115,23 @@ public class Main{
             char c = input.charAt(i);
 
             if(inSingleQuotes){
-                if(c == '\''){
-                    inSingleQuotes = false;
-                }else{
-                    current.append(c);
-                }
+                if(c == '\'')
+                inSingleQuotes = false;
+                else
+                current.append(c);
             }else if(inDoubleQuotes){
                 if(c=='"')
                 inDoubleQuotes = false;
                 else
                 current.append(c);
             }else{
-                if(c == '\''){
+                if(c=='\\'){
+                    if(i+1 < input.length()){
+                        i++;
+                        current.append(input.charAt(i));
+                        tokenStarted = true;
+                    }
+                }else if(c == '\''){
                     inSingleQuotes = true;
                     tokenStarted = true;
                 }else if(c == ' ' || c == '\t'){
