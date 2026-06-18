@@ -122,6 +122,10 @@ public class Main{
             }else if(inDoubleQuotes){
                 if(c=='"')
                 inDoubleQuotes = false;
+                else if(c=='\\' && i+1 < input.length() && (input.charAt(i+1) == '"' || input.charAt(i+1) == '\\')){
+                    i++;
+                    current.append(input.charAt(i));
+                }
                 else
                 current.append(c);
             }else{
