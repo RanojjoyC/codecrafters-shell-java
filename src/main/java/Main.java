@@ -135,7 +135,11 @@ public class Main{
                         current.setLength(0);
                         tokenStarted = false;
                     }
-                }else{
+                }else if(c=='"'){
+                    inDoubleQuotes = true;
+                    tokenStarted = true;
+                }
+                else{
                     current.append(c);
                     tokenStarted = true;
                 }
