@@ -157,9 +157,18 @@ public class Main{
                     }else if(cmd.equals("pwd")){
                         System.out.println(currentDir);
                     }else if(cmd.equals("jobs")){
-                        for(Job job : jobs){
+                        for(int i = 0; i < jobs.size(); i++){
+                            Job job = jobs.get(i);
+                            String marker;
+                            if(i == jobs.size() - 1){
+                                marker = "+";
+                            }else if(i == jobs.size() - 2){
+                                marker = "-";
+                            }else{
+                                marker = " ";
+                            }
                             String statusField = String.format("%-24s", "Running");
-                            System.out.println("[" + job.number + "]+  " + statusField + job.command);
+                            System.out.println("[" + job.number + "]" + marker + "  " + statusField + job.command);
                         }
                     }else if(cmd.equals("cd")){
                         String targetDir = tokens.size() > 1 ? tokens.get(1) : "";
