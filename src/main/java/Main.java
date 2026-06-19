@@ -196,7 +196,7 @@ public class Main{
                     }else if(cmd.equals("pwd")){
                         System.out.println(currentDir);
                     }else if(cmd.equals("jobs")){
-                        // reapJobs(jobs);
+                        reapJobs(jobs);
                         for(int i = 0; i < jobs.size(); i++){
                             Job job = jobs.get(i);
                             String marker = markerFor(jobs, i);
