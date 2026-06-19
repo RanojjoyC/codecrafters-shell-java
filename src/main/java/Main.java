@@ -110,7 +110,7 @@ public class Main{
                         System.out.println(sb.toString());
                     }else if(cmd.equals("type")){
                         String rem = tokens.size() > 1 ? tokens.get(1) : "";
-                        if(rem.equals("echo") || rem.equals("exit") || rem.equals("type") || rem.equals("pwd") || rem.equals("cd")) {
+                        if(rem.equals("echo") || rem.equals("exit") || rem.equals("type") || rem.equals("pwd") || rem.equals("cd") || rem.equals("jobs")) {
                             System.out.println(rem + " is a shell builtin");
                         }else{
                             String pathEnv = System.getenv("PATH");
@@ -131,6 +131,8 @@ public class Main{
                         }
                     }else if(cmd.equals("pwd")){
                         System.out.println(currentDir);
+                    }else if(cmd.equals("jobs")){
+                        // empty implementation for now
                     }else if(cmd.equals("cd")){
                         String targetDir = tokens.size() > 1 ? tokens.get(1) : "";
 
