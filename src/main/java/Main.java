@@ -15,6 +15,30 @@ public class Main{
         }
     }
 
+    static void reapJobs(List<Job> jobs){
+        List<Job> toRemove = new ArrayList<>();
+        for(int i = 0; i < jobs.size(); i++){
+            Job job = jobs.get(i);
+            if(!job.process.isAlive()){
+                String marker = markerFor(jobs, i);
+                String statusField = String.format("%-24s", "Done");
+                System.out.println("[" + job.number + "]" + marker + "  " + statusField + job.command);
+                toRemove.add(job);
+            }
+        }
+        jobs.removeAll(toRemove);
+    }
+
+    static String markerFor(List<Job> jobs, int i){
+        if(i == jobs.size() - 1){
+            return "+";
+        }else if(i == jobs.size() - 2){
+            return "-";
+        }else{
+            return " ";
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String currentDir = System.getProperty("user.dir");
@@ -22,6 +46,7 @@ public class Main{
         List<Job> jobs = new ArrayList<>();
 
         while(true){
+            reapJobs(jobs);
             System.out.print("$ ");
             String input = sc.nextLine();
 
@@ -159,24 +184,13 @@ public class Main{
                     }else if(cmd.equals("pwd")){
                         System.out.println(currentDir);
                     }else if(cmd.equals("jobs")){
+                        reapJobs(jobs);
                         for(int i = 0; i < jobs.size(); i++){
                             Job job = jobs.get(i);
-                            String marker;
-                            if(i == jobs.size() - 1){
-                                marker = "+";
-                            }else if(i == jobs.size() - 2){
-                                marker = "-";
-                            }else{
-                                marker = " ";
-                            }
-
-                            boolean done = !job.process.isAlive();
-                            String status = done ? "Done" : "Running";
-                            String displayCommand = done ? job.command : (job.command + " &");
-                            String statusField = String.format("%-24s", status);
-                            System.out.println("[" + job.number + "]" + marker + "  " + statusField + displayCommand);
+                            String marker = markerFor(jobs, i);
+                            String statusField = String.format("%-24s", "Running");
+                            System.out.println("[" + job.number + "]" + marker + "  " + statusField + job.command + " &");
                         }
-                        jobs.removeIf(job -> !job.process.isAlive());
                     }else if(cmd.equals("cd")){
                         String targetDir = tokens.size() > 1 ? tokens.get(1) : "";
 
