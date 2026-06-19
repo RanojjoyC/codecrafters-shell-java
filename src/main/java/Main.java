@@ -2,10 +2,22 @@ import java.util.*;
 import java.io.*;
 
 public class Main{
+    static class Job {
+        int number;
+        long pid;
+        String command;
+        Job(int number, long pid, String command){
+            this.number = number;
+            this.pid = pid;
+            this.command = command;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String currentDir = System.getProperty("user.dir");
         int jobCounter = 0;
+        List<Job> jobs = new ArrayList<>();
 
         while(true){
             System.out.print("$ ");
@@ -80,6 +92,8 @@ public class Main{
                     tokens = new ArrayList<>(tokens.subList(0, tokens.size() - 1));
                 }
 
+                String jobCommandText = String.join(" ", tokens) + (background ? " &" : "");
+
                 if(tokens.isEmpty()){
                     continue;
                 }
@@ -143,7 +157,10 @@ public class Main{
                     }else if(cmd.equals("pwd")){
                         System.out.println(currentDir);
                     }else if(cmd.equals("jobs")){
-                        // empty implementation for now
+                        for(Job job : jobs){
+                            String statusField = String.format("%-24s", "Running");
+                            System.out.println("[" + job.number + "]+  " + statusField + job.command);
+                        }
                     }else if(cmd.equals("cd")){
                         String targetDir = tokens.size() > 1 ? tokens.get(1) : "";
 
@@ -220,6 +237,7 @@ public class Main{
                             Process process = pb.start();
                             if(background){
                                 jobCounter++;
+                                jobs.add(new Job(jobCounter, process.pid(), jobCommandText));
                                 System.out.println("[" + jobCounter + "] " + process.pid());
                             }else{
                                 process.waitFor();
