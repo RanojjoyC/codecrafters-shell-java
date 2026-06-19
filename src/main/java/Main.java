@@ -147,7 +147,11 @@ public class Main{
                             }
 
                             if(errorFile != null){
-                                pb.redirectError(new java.io.File(errorFile));
+                                java.io.File errFile = new java.io.File(errorFile);
+                                if(!errFile.isAbsolute()){
+                                    errFile = new java.io.File(currentDir, errorFile);
+                                }
+                                pb.redirectError(errFile);
                             }else{
                                 pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                             }
