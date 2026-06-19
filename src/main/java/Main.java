@@ -5,6 +5,7 @@ public class Main{
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String currentDir = System.getProperty("user.dir");
+        int jobCounter = 0;
 
         while(true){
             System.out.print("$ ");
@@ -67,6 +68,16 @@ public class Main{
 
                 if(redirectIndex != -1){
                     tokens = new ArrayList<>(tokens.subList(0, redirectIndex));
+                }
+
+                if(tokens.isEmpty()){
+                    continue;
+                }
+
+                boolean background = false;
+                if(tokens.get(tokens.size() - 1).equals("&")){
+                    background = true;
+                    tokens = new ArrayList<>(tokens.subList(0, tokens.size() - 1));
                 }
 
                 if(tokens.isEmpty()){
@@ -207,7 +218,12 @@ public class Main{
 
                             pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
                             Process process = pb.start();
-                            process.waitFor();
+                            if(background){
+                                jobCounter++;
+                                System.out.println("[" + jobCounter + "] " + process.pid());
+                            }else{
+                                process.waitFor();
+                            }
                         }else{
                             System.err.println(cmd + ": command not found");
                         }
