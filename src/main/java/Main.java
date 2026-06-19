@@ -20,11 +20,20 @@ public class Main{
 
                 String outputFile = null;
                 String errorFile = null;
+                boolean appendOutput = false;
                 int redirectIndex = -1;
                 for(int i = 0; i < tokens.size(); i++){
                     String t = tokens.get(i);
                     if(t.equals(">") || t.equals("1>")){
                         redirectIndex = i;
+                        if(i + 1 < tokens.size()){
+                            outputFile = tokens.get(i + 1);
+                        }
+                        break;
+                    }
+                    if(t.equals(">>") || t.equals("1>>")){
+                        redirectIndex = i;
+                        appendOutput = true;
                         if(i + 1 < tokens.size()){
                             outputFile = tokens.get(i + 1);
                         }
@@ -52,27 +61,14 @@ public class Main{
                 PrintStream originalOut = System.out;
                 PrintStream fileOut = null;
 
-                PrintStream originalErr = System.err;
-                PrintStream fileErr = null;
-
                 try{
                     if(outputFile != null){
                         java.io.File outFile = new java.io.File(outputFile);
                         if(!outFile.isAbsolute()){
                             outFile = new java.io.File(currentDir, outputFile);
                         }
-                        fileOut = new PrintStream(new FileOutputStream(outFile));
+                        fileOut = new PrintStream(new FileOutputStream(outFile, appendOutput));
                         System.setOut(fileOut);
-                    }
-
-                    if(errorFile != null){
-                        File errFile = new File(errorFile);
-                        if(!errFile.isAbsolute()){
-                            errFile = new File(currentDir, errorFile);
-                        }
-
-                        fileErr = new PrintStream(new FileOutputStream(errFile));
-                        System.setErr(fileErr);
                     }
 
                     if(cmd.equals("echo")){
@@ -154,7 +150,11 @@ public class Main{
                                 if(!outFile.isAbsolute()){
                                     outFile = new java.io.File(currentDir, outputFile);
                                 }
-                                pb.redirectOutput(outFile);
+                                if(appendOutput){
+                                    pb.redirectOutput(ProcessBuilder.Redirect.appendTo(outFile));
+                                }else{
+                                    pb.redirectOutput(outFile);
+                                }
                             }else{
                                 pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                             }
@@ -181,13 +181,9 @@ public class Main{
                         System.setOut(originalOut);
                         fileOut.close();
                     }
-
-                    if(fileErr != null){
-                        System.setErr(originalErr);
-                        fileErr.close();
-                    }
                 }
             }
+
         }
     }
 
