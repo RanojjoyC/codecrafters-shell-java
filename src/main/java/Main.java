@@ -1,6 +1,5 @@
 import java.util.*;
 import java.io.*;
-
 public class Main{
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
@@ -19,6 +18,7 @@ public class Main{
                 }
 
                 String outputFile = null;
+                String errorFile = null;
                 int redirectIndex = -1;
                 for(int i = 0; i < tokens.size(); i++){
                     String t = tokens.get(i);
@@ -26,6 +26,13 @@ public class Main{
                         redirectIndex = i;
                         if(i + 1 < tokens.size()){
                             outputFile = tokens.get(i + 1);
+                        }
+                        break;
+                    }
+                    if(t.equals("2>")){
+                        redirectIndex = i;
+                        if(i+1 < tokens.size()){
+                            errorFile = tokens.get(i+1);
                         }
                         break;
                     }
@@ -105,10 +112,10 @@ public class Main{
                             if(resolvedDir.exists() && resolvedDir.isDirectory()){
                                 currentDir = resolvedPath;
                             }else{
-                                System.out.println("cd: " + targetDir + ": No such file or directory");
+                                System.err.println("cd: " + targetDir + ": No such file or directory");
                             }
                         }catch(java.io.IOException e){
-                            System.out.println("cd: " + targetDir + ": No such file or directory");
+                            System.err.println("cd: " + targetDir + ": No such file or directory");
                         }
                     }else{
                         String pathEnv = System.getenv("PATH");
@@ -126,7 +133,8 @@ public class Main{
 
                         if(executable != null){
                             ProcessBuilder pb = new ProcessBuilder(tokens);
-                            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                            pb.directory(new java.io.File(currentDir));
+
                             if(outputFile != null){
                                 java.io.File outFile = new java.io.File(outputFile);
                                 if(!outFile.isAbsolute()){
@@ -136,12 +144,18 @@ public class Main{
                             }else{
                                 pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                             }
+
+                            if(errorFile != null){
+                                pb.redirectError(new java.io.File(errorFile));
+                            }else{
+                                pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                            }
+
                             pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
-                            pb.directory(new java.io.File(currentDir));
                             Process process = pb.start();
                             process.waitFor();
                         }else{
-                            System.out.println(cmd + ": command not found");
+                            System.err.println(cmd + ": command not found");
                         }
                     }
                 }finally{
