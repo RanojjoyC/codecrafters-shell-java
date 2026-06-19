@@ -52,6 +52,9 @@ public class Main{
                 PrintStream originalOut = System.out;
                 PrintStream fileOut = null;
 
+                PrintStream originalErr = System.err;
+                PrintStream fileErr = null;
+
                 try{
                     if(outputFile != null){
                         java.io.File outFile = new java.io.File(outputFile);
@@ -60,6 +63,16 @@ public class Main{
                         }
                         fileOut = new PrintStream(new FileOutputStream(outFile));
                         System.setOut(fileOut);
+                    }
+
+                    if(errorFile != null){
+                        File errFile = new File(errorFile);
+                        if(!errFile.isAbsolute()){
+                            errFile = new File(currentDir, errorFile);
+                        }
+
+                        fileErr = new PrintStream(new FileOutputStream(errFile));
+                        System.setErr(fileErr);
                     }
 
                     if(cmd.equals("echo")){
@@ -168,9 +181,13 @@ public class Main{
                         System.setOut(originalOut);
                         fileOut.close();
                     }
+
+                    if(fileErr != null){
+                        System.setErr(originalErr);
+                        fileErr.close();
+                    }
                 }
             }
-
         }
     }
 
