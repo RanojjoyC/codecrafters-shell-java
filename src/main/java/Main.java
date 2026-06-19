@@ -22,6 +22,7 @@ public class Main{
                 String errorFile = null;
                 int redirectIndex = -1;
                 boolean appendOutput = false;
+                boolean appendError = false;
                 for(int i = 0; i < tokens.size(); i++){
                     String t = tokens.get(i);
                     if(t.equals(">") || t.equals("1>")){
@@ -50,6 +51,16 @@ public class Main{
                         if(i+1 < tokens.size()){
                             errorFile = tokens.get(i+1);
                         }
+                        appendError = false;
+                        break;
+                    }
+
+                    if(t.equals("2>>")){
+                        redirectIndex = i;
+                        if(i+1 < tokens.size()){
+                            errorFile = tokens.get(i+1);
+                        }
+                        appendError = true;
                         break;
                     }
                 }
@@ -86,7 +97,7 @@ public class Main{
                             errFile = new File(currentDir, errorFile);
                         }
 
-                        fileErr = new PrintStream(new FileOutputStream(errFile));
+                        fileErr = new PrintStream(new FileOutputStream(errFile, appendError));
                         System.setErr(fileErr);
                     }
 
@@ -183,7 +194,11 @@ public class Main{
                                 if(!errFile.isAbsolute()){
                                     errFile = new java.io.File(currentDir, errorFile);
                                 }
-                                pb.redirectError(errFile);
+                                if(appendError){
+                                    pb.redirectError(ProcessBuilder.Redirect.appendTo(errFile));
+                                }else{
+                                    pb.redirectError(errFile);
+                                }
                             }else{
                                 pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                             }
