@@ -6,10 +6,12 @@ public class Main{
         int number;
         long pid;
         String command;
-        Job(int number, long pid, String command){
+        Process process;
+        Job(int number, long pid, String command, Process process){
             this.number = number;
             this.pid = pid;
             this.command = command;
+            this.process = process;
         }
     }
 
@@ -92,7 +94,7 @@ public class Main{
                     tokens = new ArrayList<>(tokens.subList(0, tokens.size() - 1));
                 }
 
-                String jobCommandText = String.join(" ", tokens) + (background ? " &" : "");
+                String jobCommandText = String.join(" ", tokens);
 
                 if(tokens.isEmpty()){
                     continue;
@@ -167,9 +169,14 @@ public class Main{
                             }else{
                                 marker = " ";
                             }
-                            String statusField = String.format("%-24s", "Running");
-                            System.out.println("[" + job.number + "]" + marker + "  " + statusField + job.command);
+
+                            boolean done = !job.process.isAlive();
+                            String status = done ? "Done" : "Running";
+                            String displayCommand = done ? job.command : (job.command + " &");
+                            String statusField = String.format("%-24s", status);
+                            System.out.println("[" + job.number + "]" + marker + "  " + statusField + displayCommand);
                         }
+                        jobs.removeIf(job -> !job.process.isAlive());
                     }else if(cmd.equals("cd")){
                         String targetDir = tokens.size() > 1 ? tokens.get(1) : "";
 
@@ -246,7 +253,7 @@ public class Main{
                             Process process = pb.start();
                             if(background){
                                 jobCounter++;
-                                jobs.add(new Job(jobCounter, process.pid(), jobCommandText));
+                                jobs.add(new Job(jobCounter, process.pid(), jobCommandText, process));
                                 System.out.println("[" + jobCounter + "] " + process.pid());
                             }else{
                                 process.waitFor();
