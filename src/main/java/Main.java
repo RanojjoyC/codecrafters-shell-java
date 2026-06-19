@@ -39,6 +39,11 @@ public class Main{
         }
     }
 
+    static File resolveFile(String name, String currentDir){
+        File f = new File(name);
+        return f.isAbsolute() ? f : new File(currentDir, name);
+    }
+
     static int nextJobNumber(List<Job> jobs){
         if(jobs.isEmpty()){
             return 1;
@@ -165,7 +170,45 @@ public class Main{
                         System.setErr(fileErr);
                     }
 
-                    if(cmd.equals("echo")){
+                    if(tokens.contains("|")){
+                        List<List<String>> segments = new ArrayList<>();
+                        int start = 0;
+                        for(int i = 0; i <= tokens.size(); i++){
+                            if(i == tokens.size() || tokens.get(i).equals("|")){
+                                segments.add(tokens.subList(start, i));
+                                start = i + 1;
+                            }
+                        }
+
+                        List<ProcessBuilder> pbList = new ArrayList<>();
+                        for(List<String> seg : segments){
+                            pbList.add(new ProcessBuilder(seg).directory(new File(currentDir)).redirectError(ProcessBuilder.Redirect.INHERIT));
+                        }
+                        pbList.get(0).redirectInput(ProcessBuilder.Redirect.INHERIT);
+
+                        ProcessBuilder lastPb = pbList.get(pbList.size() - 1);
+                        lastPb.redirectOutput(outputFile == null ? ProcessBuilder.Redirect.INHERIT :
+                            appendOutput ? ProcessBuilder.Redirect.appendTo(resolveFile(outputFile, currentDir))
+                                         : ProcessBuilder.Redirect.to(resolveFile(outputFile, currentDir)));
+                        if(errorFile != null){
+                            lastPb.redirectError(appendError ? ProcessBuilder.Redirect.appendTo(resolveFile(errorFile, currentDir))
+                                                              : ProcessBuilder.Redirect.to(resolveFile(errorFile, currentDir)));
+                        }
+
+                        try{
+                            List<Process> processes = ProcessBuilder.startPipeline(pbList);
+                            if(background){
+                                Process lastProcess = processes.get(processes.size() - 1);
+                                int jobNumber = nextJobNumber(jobs);
+                                jobs.add(new Job(jobNumber, lastProcess.pid(), jobCommandText, lastProcess));
+                                System.out.println("[" + jobNumber + "] " + lastProcess.pid());
+                            }else{
+                                for(Process p : processes) p.waitFor();
+                            }
+                        }catch(IOException e){
+                            System.err.println(cmd + ": command not found");
+                        }
+                    }else if(cmd.equals("echo")){
                         StringBuilder sb = new StringBuilder();
                         for(int i = 1; i < tokens.size(); i++){
                             if(i > 1) sb.append(" ");
