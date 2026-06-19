@@ -1,49 +1,49 @@
 import java.util.*;
 import java.io.*;
 
-public class Main {
+public class Main{
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String currentDir = System.getProperty("user.dir");
 
-        while (true) {
+        while(true){
             System.out.print("$ ");
             String input = sc.nextLine();
 
-            if (input.equals("exit")) {
+            if(input.equals("exit")){
                 break;
-            } else {
+            }else{
                 List<String> tokens = tokenize(input);
-                if (tokens.isEmpty()) {
+                if(tokens.isEmpty()){
                     continue;
                 }
 
                 String outputFile = null;
                 String errorFile = null;
                 int redirectIndex = -1;
-                for (int i = 0; i < tokens.size(); i++) {
+                for(int i = 0; i < tokens.size(); i++){
                     String t = tokens.get(i);
-                    if (t.equals(">") || t.equals("1>")) {
+                    if(t.equals(">") || t.equals("1>")){
                         redirectIndex = i;
-                        if (i + 1 < tokens.size()) {
+                        if(i + 1 < tokens.size()){
                             outputFile = tokens.get(i + 1);
                         }
                         break;
                     }
-                    if (t.equals("2>")) {
+                    if(t.equals("2>")){
                         redirectIndex = i;
-                        if (i + 1 < tokens.size()) {
-                            errorFile = tokens.get(i + 1);
+                        if(i+1 < tokens.size()){
+                            errorFile = tokens.get(i+1);
                         }
                         break;
                     }
                 }
 
-                if (redirectIndex != -1) {
+                if(redirectIndex != -1){
                     tokens = new ArrayList<>(tokens.subList(0, redirectIndex));
                 }
 
-                if (tokens.isEmpty()) {
+                if(tokens.isEmpty()){
                     continue;
                 }
 
@@ -52,121 +52,115 @@ public class Main {
                 PrintStream originalOut = System.out;
                 PrintStream fileOut = null;
 
-                try {
-                    if (outputFile != null) {
+                try{
+                    if(outputFile != null){
                         java.io.File outFile = new java.io.File(outputFile);
-                        if (!outFile.isAbsolute()) {
+                        if(!outFile.isAbsolute()){
                             outFile = new java.io.File(currentDir, outputFile);
                         }
                         fileOut = new PrintStream(new FileOutputStream(outFile));
                         System.setOut(fileOut);
                     }
 
-                    if (cmd.equals("echo")) {
+                    if(cmd.equals("echo")){
                         StringBuilder sb = new StringBuilder();
-                        for (int i = 1; i < tokens.size(); i++) {
-                            if (i > 1)
-                                sb.append(" ");
+                        for(int i = 1; i < tokens.size(); i++){
+                            if(i > 1) sb.append(" ");
                             sb.append(tokens.get(i));
                         }
                         System.out.println(sb.toString());
-                    } else if (cmd.equals("type")) {
+                    }else if(cmd.equals("type")){
                         String rem = tokens.size() > 1 ? tokens.get(1) : "";
-                        if (rem.equals("echo") || rem.equals("exit") || rem.equals("type") || rem.equals("pwd")
-                                || rem.equals("cd")) {
+                        if(rem.equals("echo") || rem.equals("exit") || rem.equals("type") || rem.equals("pwd") || rem.equals("cd")) {
                             System.out.println(rem + " is a shell builtin");
-                        } else {
+                        }else{
                             String pathEnv = System.getenv("PATH");
                             String[] paths = pathEnv.split(java.io.File.pathSeparator);
 
                             boolean found = false;
-                            for (String path : paths) {
+                            for(String path : paths){
                                 java.io.File file = new java.io.File(path, rem);
 
-                                if (file.exists() && file.canExecute()) {
+                                if(file.exists() && file.canExecute()){
                                     System.out.println(rem + " is " + file.getAbsolutePath());
                                     found = true;
                                     break;
                                 }
                             }
-                            if (!found)
-                                System.out.println(rem + ": not found");
+                            if(!found)
+                            System.out.println(rem + ": not found");
                         }
-                    } else if (cmd.equals("pwd")) {
+                    }else if(cmd.equals("pwd")){
                         System.out.println(currentDir);
-                    } else if (cmd.equals("cd")) {
+                    }else if(cmd.equals("cd")){
                         String targetDir = tokens.size() > 1 ? tokens.get(1) : "";
 
-                        if (targetDir.equals("~"))
-                            targetDir = System.getenv("HOME");
+                        if(targetDir.equals("~"))
+                        targetDir = System.getenv("HOME");
 
                         java.io.File dir;
 
-                        if (targetDir.startsWith("/")) {
+                        if(targetDir.startsWith("/")){
                             dir = new java.io.File(targetDir);
-                        } else {
+                        }else{
                             dir = new java.io.File(currentDir, targetDir);
                         }
 
-                        try {
+                        try{
                             String resolvedPath = dir.getCanonicalPath();
                             java.io.File resolvedDir = new java.io.File(resolvedPath);
 
-                            if (resolvedDir.exists() && resolvedDir.isDirectory()) {
+                            if(resolvedDir.exists() && resolvedDir.isDirectory()){
                                 currentDir = resolvedPath;
-                            } else {
+                            }else{
                                 System.err.println("cd: " + targetDir + ": No such file or directory");
                             }
-                        } catch (java.io.IOException e) {
+                        }catch(java.io.IOException e){
                             System.err.println("cd: " + targetDir + ": No such file or directory");
                         }
-                    } else {
+                    }else{
                         String pathEnv = System.getenv("PATH");
                         String[] paths = pathEnv.split(java.io.File.pathSeparator);
 
                         java.io.File executable = null;
-                        for (String path : paths) {
+                        for(String path : paths){
                             java.io.File file = new java.io.File(path, cmd);
 
-                            if (file.exists() && file.canExecute()) {
+                            if(file.exists() && file.canExecute()){
                                 executable = file;
                                 break;
                             }
                         }
 
-                        if (executable != null) {
+                        if(executable != null){
                             ProcessBuilder pb = new ProcessBuilder(tokens);
                             pb.directory(new java.io.File(currentDir));
 
-                            if (outputFile != null) {
+                            if(outputFile != null){
                                 java.io.File outFile = new java.io.File(outputFile);
-                                if (!outFile.isAbsolute()) {
+                                if(!outFile.isAbsolute()){
                                     outFile = new java.io.File(currentDir, outputFile);
                                 }
                                 pb.redirectOutput(outFile);
-                            } else {
+                            }else{
                                 pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                             }
 
-                            if (errorFile != null) {
-                                java.io.File errFile = new java.io.File(errorFile);
-                                if (!errFile.isAbsolute()) {
-                                    errFile = new java.io.File(currentDir, errorFile);
-                                }
-                                pb.redirectError(errFile);
-                            } else {
+                            if(errorFile != null){
+                                pb.redirectError(new java.io.File(errorFile));
+                            }else{
                                 pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                             }
 
                             pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
                             Process process = pb.start();
                             process.waitFor();
-                        } else {
+                        }else{
                             System.err.println(cmd + ": command not found");
                         }
                     }
-                } finally {
-                    if (fileOut != null) {
+                }finally{
+                    if(fileOut != null){
                         System.setOut(originalOut);
                         fileOut.close();
                     }
@@ -176,58 +170,59 @@ public class Main {
         }
     }
 
-    private static List<String> tokenize(String input) {
+    private static List<String> tokenize(String input){
         List<String> tokens = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         boolean inSingleQuotes = false;
         boolean inDoubleQuotes = false;
         boolean tokenStarted = false;
 
-        for (int i = 0; i < input.length(); i++) {
+        for(int i=0;i<input.length();i++){
             char c = input.charAt(i);
 
-            if (inSingleQuotes) {
-                if (c == '\'')
-                    inSingleQuotes = false;
+            if(inSingleQuotes){
+                if(c == '\'')
+                inSingleQuotes = false;
                 else
-                    current.append(c);
-            } else if (inDoubleQuotes) {
-                if (c == '"')
-                    inDoubleQuotes = false;
-                else if (c == '\\' && i + 1 < input.length()
-                        && (input.charAt(i + 1) == '"' || input.charAt(i + 1) == '\\')) {
+                current.append(c);
+            }else if(inDoubleQuotes){
+                if(c=='"')
+                inDoubleQuotes = false;
+                else if(c=='\\' && i+1 < input.length() && (input.charAt(i+1) == '"' || input.charAt(i+1) == '\\')){
                     i++;
                     current.append(input.charAt(i));
-                } else
-                    current.append(c);
-            } else {
-                if (c == '\\') {
-                    if (i + 1 < input.length()) {
+                }
+                else
+                current.append(c);
+            }else{
+                if(c=='\\'){
+                    if(i+1 < input.length()){
                         i++;
                         current.append(input.charAt(i));
                         tokenStarted = true;
                     }
-                } else if (c == '\'') {
+                }else if(c == '\''){
                     inSingleQuotes = true;
                     tokenStarted = true;
-                } else if (c == ' ' || c == '\t') {
-                    if (tokenStarted) {
+                }else if(c == ' ' || c == '\t'){
+                    if(tokenStarted){
                         tokens.add(current.toString());
                         current.setLength(0);
                         tokenStarted = false;
                     }
-                } else if (c == '"') {
+                }else if(c=='"'){
                     inDoubleQuotes = true;
                     tokenStarted = true;
-                } else {
+                }
+                else{
                     current.append(c);
                     tokenStarted = true;
                 }
             }
         }
 
-        if (tokenStarted)
-            tokens.add(current.toString());
+        if(tokenStarted)
+        tokens.add(current.toString());
 
         return tokens;
     }
