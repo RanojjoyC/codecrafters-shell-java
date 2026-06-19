@@ -39,10 +39,22 @@ public class Main{
         }
     }
 
+    static int nextJobNumber(List<Job> jobs){
+        if(jobs.isEmpty()){
+            return 1;
+        }
+        int max = 0;
+        for(Job job : jobs){
+            if(job.number > max){
+                max = job.number;
+            }
+        }
+        return max + 1;
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String currentDir = System.getProperty("user.dir");
-        int jobCounter = 0;
         List<Job> jobs = new ArrayList<>();
 
         while(true){
@@ -184,24 +196,13 @@ public class Main{
                     }else if(cmd.equals("pwd")){
                         System.out.println(currentDir);
                     }else if(cmd.equals("jobs")){
-                        List<Job> toRemove = new ArrayList<>();
-
+                        reapJobs(jobs);
                         for(int i = 0; i < jobs.size(); i++){
                             Job job = jobs.get(i);
                             String marker = markerFor(jobs, i);
-
-                            if(job.process.isAlive()){
-                                String statusField = String.format("%-24s", "Running");
-                                System.out.println("[" + job.number + "]" + marker + "  " + statusField + job.command + " &");
-                            }else{
-                                String statusField = String.format("%-24s", "Done");
-                                System.out.println("[" + job.number + "]" + marker + "  " + statusField + job.command);
-
-                                toRemove.add(job);
-                            }
+                            String statusField = String.format("%-24s", "Running");
+                            System.out.println("[" + job.number + "]" + marker + "  " + statusField + job.command + " &");
                         }
-
-                        jobs.removeAll(toRemove);
                     }else if(cmd.equals("cd")){
                         String targetDir = tokens.size() > 1 ? tokens.get(1) : "";
 
@@ -277,9 +278,9 @@ public class Main{
                             pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
                             Process process = pb.start();
                             if(background){
-                                jobCounter++;
-                                jobs.add(new Job(jobCounter, process.pid(), jobCommandText, process));
-                                System.out.println("[" + jobCounter + "] " + process.pid());
+                                int jobNumber = nextJobNumber(jobs);
+                                jobs.add(new Job(jobNumber, process.pid(), jobCommandText, process));
+                                System.out.println("[" + jobNumber + "] " + process.pid());
                             }else{
                                 process.waitFor();
                             }
