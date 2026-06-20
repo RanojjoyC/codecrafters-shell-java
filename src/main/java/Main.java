@@ -139,7 +139,10 @@ public class Main{
             try{
                 byte[] buf = new byte[8192];
                 int len;
-                while((len = in.read(buf)) != -1) out.write(buf, 0, len);
+                while((len = in.read(buf)) != -1){
+                    out.write(buf, 0, len);
+                    out.flush();
+                }
             }catch(IOException ignored){
             }finally{
                 if(closeOut) try{ out.close(); }catch(IOException ignored){}
@@ -319,8 +322,17 @@ public class Main{
                         }
 
                         Runnable waitAll = () -> {
+                            // Wait for downstream processes first (in pipeline order); once a process
+                            // exits, kill anything still feeding it so upstream commands like
+                            // "tail -f" don't hang forever waiting for input no one will read.
+                            for(int idx = procs.size() - 1; idx >= 0; idx--){
+                                Process p = procs.get(idx);
+                                try{ p.waitFor(); }catch(InterruptedException ignored){}
+                                for(int j = 0; j < idx; j++){
+                                    procs.get(j).destroy();
+                                }
+                            }
                             for(Thread t : threads) try{ t.join(); }catch(InterruptedException ignored){}
-                            for(Process p : procs) try{ p.waitFor(); }catch(InterruptedException ignored){}
                         };
 
                         if(background && !procs.isEmpty()){
