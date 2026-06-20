@@ -30,6 +30,26 @@ public class Main{
         jobs.removeAll(toRemove);
     }
 
+    // Used by the 'jobs' builtin: prints every job in list order (Done or Running),
+    // then removes the Done ones. Unlike reapJobs, this also prints still-running jobs,
+    // and prints to the given stream rather than always System.out.
+    static void printJobs(List<Job> jobs, PrintStream out){
+        List<Job> toRemove = new ArrayList<>();
+        for(int i = 0; i < jobs.size(); i++){
+            Job job = jobs.get(i);
+            String marker = markerFor(jobs, i);
+            if(job.process.isAlive()){
+                String statusField = String.format("%-24s", "Running");
+                out.println("[" + job.number + "]" + marker + "  " + statusField + job.command + " &");
+            }else{
+                String statusField = String.format("%-24s", "Done");
+                out.println("[" + job.number + "]" + marker + "  " + statusField + job.command);
+                toRemove.add(job);
+            }
+        }
+        jobs.removeAll(toRemove);
+    }
+
     static String markerFor(List<Job> jobs, int i){
         if(i == jobs.size() - 1){
             return "+";
@@ -100,13 +120,7 @@ public class Main{
         }else if(cmd.equals("pwd")){
             out.println(currentDir);
         }else if(cmd.equals("jobs")){
-            reapJobs(jobs);
-            for(int i = 0; i < jobs.size(); i++){
-                Job job = jobs.get(i);
-                String marker = markerFor(jobs, i);
-                String statusField = String.format("%-24s", "Running");
-                out.println("[" + job.number + "]" + marker + "  " + statusField + job.command + " &");
-            }
+            printJobs(jobs, out);
         }else if(cmd.equals("cd")){
             String targetDir = tokens.size() > 1 ? tokens.get(1) : "";
 
